@@ -1,52 +1,47 @@
+/**
+ * FreightTariff
+ * Calculates the full freight charge for a shipment using a zone rate,
+ * adds a 10% heavy-load fee (weight > 50 kg), a Rs 500 hazard escort fee,
+ * and applies a 1.25 multiplier for priority overnight service.
+ *
+ * Zones: N = Rs 12/kg, S = Rs 15/kg, E = Rs 18/kg, W = Rs 14/kg
+ */
 import java.util.Scanner;
 
 public class FreightTariff {
 
-    static double zoneRate(char zone) {
-        switch (Character.toUpperCase(zone)) {
-            case 'N' -> {
-                return 12;
-            }
-            case 'S' -> {
-                return 15;
-            }
-            case 'E' -> {
-                return 18;
-            }
-            case 'W' -> {
-                return 14;
-            }
-            default -> throw new IllegalArgumentException("Invalid zone: " + zone);
-        }
-    }
-
     public static void main(String[] args) {
-        try (Scanner sc = new Scanner(System.in)) {
-            System.out.print("Zone (N/S/E/W): ");
-            char zone = sc.next().charAt(0);
+        Scanner sc = new Scanner(System.in);
 
-            System.out.print("Weight (kg): ");
-            double weight = sc.nextDouble();
+        System.out.print("Zone (N/S/E/W): ");
+        char zone = Character.toUpperCase(sc.next().charAt(0));
+        System.out.print("Weight (kg): ");
+        double weight = sc.nextDouble();
+        System.out.print("Hazardous (Yes/No): ");
+        boolean hazardous = sc.next().equalsIgnoreCase("Yes");
+        System.out.print("Priority (Yes/No): ");
+        boolean priority = sc.next().equalsIgnoreCase("Yes");
+        sc.close();
 
-            System.out.print("Hazardous (Yes/No): ");
-            boolean hazardous = sc.next().equalsIgnoreCase("Yes");
+        // Zone codes and their rates per kg
+        char[] zones   = {'N', 'S', 'E', 'W'};
+        double[] rates = {12,   15,  18,  14};
 
-            System.out.print("Priority (Yes/No): ");
-            boolean priority = sc.next().equalsIgnoreCase("Yes");
-
-            double base = weight * zoneRate(zone);
-            double heavyFee = (weight > 50) ? 0.10 * base : 0.0;
-            double hazardFee = hazardous ? 500.00 : 0.0;
-
-            double total = base + heavyFee + hazardFee;
-            if (priority) {
-                total *= 1.25;
+        double rate = -1;
+        for (int i = 0; i < zones.length; i++) {
+            if (zones[i] == zone) {
+                rate = rates[i];
+                break;
             }
-
-            System.out.printf("Zone Base Charge  : Rs %.2f%n", base);
-            System.out.printf("Heavy Fee (10%%)   : Rs %.2f%n", heavyFee);
-            System.out.printf("Hazard Escort Fee : Rs %.2f%n", hazardFee);
-            System.out.printf("Priority Total    : Rs %.2f%n", total);
         }
-    }
-}
+
+        if (rate < 0) {
+            System.out.println("Invalid zone: " + zone);
+            return;
+        }
+
+        double baseCharge = weight * rate;
+        double heavyFee   = (weight > 50) ? baseCharge * 0.10 : 0.0;
+        double hazardFee  = hazardous ? 500.00 : 0.0;
+
+        double combined = baseCharge
