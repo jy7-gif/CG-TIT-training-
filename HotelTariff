@@ -1,0 +1,51 @@
+import java.util.Scanner;
+
+public class HotelTariff {
+
+    public static void main(String[] args) {
+        try (Scanner sc = new Scanner(System.in)) {
+
+            char room = sc.next().charAt(0);
+            int nights = sc.nextInt();
+            String peak = sc.next();
+            String weekend = sc.next();
+            String breakfast = sc.next();
+
+            // Step 1: find the base rate
+            double baseRate = switch (room) {
+                case 'S' -> 2500;
+                case 'D' -> 4000;
+                case 'U' -> 7000;
+                default -> 0;
+            };
+
+            // Step 2: peak season uplift (25% of base)
+            double uplift = 0;
+            if (peak.equals("Yes")) {
+                uplift = baseRate * 25 / 100;
+            }
+
+            // Step 3: weekend fee
+            double weekendFee = 0;
+            if (weekend.equals("Yes")) {
+                weekendFee = 500;
+            }
+
+            // Step 4: breakfast fee
+            double breakfastFee = 0;
+            if (breakfast.equals("Yes")) {
+                breakfastFee = 350;
+            }
+
+            // Step 5: nightly rate
+            double nightlyRate = baseRate + uplift + weekendFee + breakfastFee;
+
+            // Step 6: total bill
+            double total = nightlyRate * nights;
+
+            // Step 7: print
+            System.out.printf("Nightly Rate : Rs %.2f%n", nightlyRate);
+            System.out.printf("%d-Night Total: Rs %.2f%n", nights, total);
+        }
+    }
+}
