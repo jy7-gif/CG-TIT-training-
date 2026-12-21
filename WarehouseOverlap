@@ -1,0 +1,48 @@
+import java.util.Scanner;
+
+public class WarehouseOverlap {
+
+    static class Result {
+        boolean overlap;
+        double area;
+    }
+
+    static Result checkOverlap(double x1, double y1, double x2, double y2,
+      double x3, double y3, double x4, double y4) {
+        // Normalize in case corners are given in any order
+        double ax1 = Math.min(x1, x2), ax2 = Math.max(x1, x2);
+        double ay1 = Math.min(y1, y2), ay2 = Math.max(y1, y2);
+        double bx1 = Math.min(x3, x4), bx2 = Math.max(x3, x4);
+        double by1 = Math.min(y3, y4), by2 = Math.max(y3, y4);
+
+        double width  = Math.min(ax2, bx2) - Math.max(ax1, bx1);
+        double height = Math.min(ay2, by2) - Math.max(ay1, by1);
+
+        Result r = new Result();
+        if (width > 0 && height > 0) {
+            r.overlap = true;
+            r.area = width * height;
+        }
+        return r;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Enter Zone 1 (x1 y1 x2 y2):");
+        double x1 = sc.nextDouble(), y1 = sc.nextDouble();
+        double x2 = sc.nextDouble(), y2 = sc.nextDouble();
+
+        System.out.println("Enter Zone 2 (x3 y3 x4 y4):");
+        double x3 = sc.nextDouble(), y3 = sc.nextDouble();
+        double x4 = sc.nextDouble(), y4 = sc.nextDouble();
+
+        Result r = checkOverlap(x1, y1, x2, y2, x3, y3, x4, y4);
+
+        System.out.println("Zones Overlap: " + (r.overlap ? "Yes" : "No")
+                + " | Overlap Area: " + (r.area % 1 == 0 ? String.valueOf((long) r.area) : String.valueOf(r.area))
+                + " sq.m");
+
+        sc.close();
+    }
+}
